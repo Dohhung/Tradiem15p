@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tra cứu điểm</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-top: 30px;
+    }
+
+    .box {
+      margin: 20px;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 200px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: blue;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    td, th {
+      border: 1px solid black;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>TRA CỨU ĐIỂM</h1>
+
+<div class="box">
+  <input type="text" id="class" placeholder="Nhập lớp">
+  <input type="number" id="stt" placeholder="Nhập STT">
+  <input type="text" id="name" placeholder="Nhập họ và tên">
+  <br>
+  <button onclick="search()">Tra cứu</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+// ===== DATA (bạn có thể thay toàn bộ bằng dữ liệu full) =====
+const students = [
+  {
+    "stt": 1,
+    "name": "Lê Thùy An",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0.0,
+    "link": ""
+  },
+  {
+    "stt": 2,
+    "name": "Dương Gia Bảo",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 5.0,
+    "link": "Hocsinh48"
+  },
+  {
+    "stt": 3,
+    "name": "Bạch Thanh Bình",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 1.75,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.25,
+    "link": "Hocsinh03"
+  },
+  {
+    "stt": 4,
+    "name": "Lâm Ngọc Châu",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh09"
+  },
+  {
+    "stt": 5,
+    "name": "Lý Cẩm Cường",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 4.5,
+    "link": "Hocsinh05"
+  },
+  {
+    "stt": 6,
+    "name": "Trần Quang Dũng",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh06"
+  },
+  {
+    "stt": 7,
+    "name": "Nguyễn Minh Đạt",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh07"
+  },
+  {
+    "stt": 8,
+    "name": "Mạc Mỹ Đình",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh08"
+  },
+  {
+    "stt": 9,
+    "name": "Nguyễn Văn Minh Đức",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0,
+    "link": ""
+  },
+  {
+    "stt": 10,
+    "name": "Nguyễn Kiến Hào",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh10"
+  },
+  {
+    "stt": 11,
+    "name": "Nguyễn Hữu Minh Hiển",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh31"
+  },
+  {
+    "stt": 12,
+    "name": "Bùi Lê Mỹ Hiếu",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0.5,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 1.0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 2.5,
+    "link": "Hocsinh12"
+  },
+  {
+    "stt": 13,
+    "name": "Phùng Triển Hoằng",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh13"
+  },
+  {
+    "stt": 14,
+    "name": "Lâm Tấn Huy",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "MAY49"
+  },
+  {
+    "stt": 15,
+    "name": "Phan Quốc Huy",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh15"
+  },
+  {
+    "stt": 16,
+    "name": "Trương Phúc Hưng",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh16"
+  },
+  {
+    "stt": 17,
+    "name": "Lâm Phú Khang",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh17"
+  },
+  {
+    "stt": 18,
+    "name": "Nguyễn Tấn Khang",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh18"
+  },
+  {
+    "stt": 19,
+    "name": "Phan Bảo Khánh",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh47"
+  },
+  {
+    "stt": 20,
+    "name": "Ngô Nguyễn Anh Khôi",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh20"
+  },
+  {
+    "stt": 21,
+    "name": "Trương Chí Kiệt",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh21"
+  },
+  {
+    "stt": 22,
+    "name": "Đặng Ngọc Lâm",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh22"
+  },
+  {
+    "stt": 23,
+    "name": "Trương Khánh Lộc",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh23"
+  },
+  {
+    "stt": 24,
+    "name": "Châu Cẩm Luân",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 10.0,
+    "link": "Hocsinh24"
+  },
+  {
+    "stt": 25,
+    "name": "Lê Nguyễn Gia Mẫn",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh25"
+  },
+  {
+    "stt": 26,
+    "name": "Trần Hoàng My",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh26"
+  },
+  {
+    "stt": 27,
+    "name": "Ngô Duy Nam",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh27"
+  },
+  {
+    "stt": 28,
+    "name": "Trần Ngô Bảo Ngọc",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0.0,
+    "link": ""
+  },
+  {
+    "stt": 29,
+    "name": "Hồ Thiều Minh Nguyên",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0,
+    "link": ""
+  },
+  {
+    "stt": 30,
+    "name": "Lâm Tâm Như",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh29"
+  },
+  {
+    "stt": 31,
+    "name": "Nguyễn Hữu Phát",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0,
+    "link": ""
+  },
+  {
+    "stt": 32,
+    "name": "Diệp Viễn Phong",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh32"
+  },
+  {
+    "stt": 33,
+    "name": "Châu Cẩm Phú",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh33"
+  },
+  {
+    "stt": 34,
+    "name": "Liên Huỳnh Kim Phụng",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh34"
+  },
+  {
+    "stt": 35,
+    "name": "Nguyễn Hoàng Quân",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.75,
+    "link": "Hocsinh35"
+  },
+  {
+    "stt": 36,
+    "name": "Lê Thái Tài",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 6.0,
+    "link": "Hocsinh36"
+  },
+  {
+    "stt": 37,
+    "name": "Nguyễn Lê Duy Tâm",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "MAY37"
+  },
+  {
+    "stt": 38,
+    "name": "Huỳnh Chí Thịnh",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.25,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.75,
+    "link": "MAY38"
+  },
+  {
+    "stt": 39,
+    "name": "Đặng Ngọc Anh Thư",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh39"
+  },
+  {
+    "stt": 40,
+    "name": "Đỗ Thị Huyền Trang",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh45"
+  },
+  {
+    "stt": 41,
+    "name": "Bùi Thanh Trí",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0
+    },
+    "total": 0.0,
+    "link": ""
+  },
+  {
+    "stt": 42,
+    "name": "Quách Huyền Trinh",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 9.5,
+    "link": "Hocsinh41"
+  },
+  {
+    "stt": 43,
+    "name": "Lư Vĩ Văn",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh43"
+  },
+  {
+    "stt": 44,
+    "name": "Trương Gia Vinh",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.75,
+    "link": "Hocsinh44"
+  },
+  {
+    "stt": 45,
+    "name": "Hồ Thị Tường Vy",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 5.75,
+    "link": "Hocsinh40"
+  },
+  {
+    "stt": 46,
+    "name": "Võ Nguyễn Lan Vy",
+    "class": "11A05",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh46"
+  },
+  {
+    "stt": 1,
+    "name": "Lê Quỳnh Anh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh02"
+  },
+  {
+    "stt": 2,
+    "name": "Nguyễn Trí Anh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh45"
+  },
+  {
+    "stt": 3,
+    "name": "Huỳnh Ngọc Ánh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 0,
+      "1.3 Cấu trúc Layer (1.0đ)": 0,
+      "1.4 Màu & Gradient (1.5đ)": 0,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 5.0,
+    "link": "Hocsinh03"
+  },
+  {
+    "stt": 4,
+    "name": "Nguyễn Hà Thiên Ân",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh04"
+  },
+  {
+    "stt": 5,
+    "name": "Nguyễn Hoàng Ân",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 0,
+      "2.2 Xóa chú chim (2.0đ)": 0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 0.5
+    },
+    "total": 5.75,
+    "link": "Hocsinh05"
+  },
+  {
+    "stt": 6,
+    "name": "Huỳnh Tuấn Cơ",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh06"
+  },
+  {
+    "stt": 7,
+    "name": "Châu Văn Trí Dũng",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh07"
+  },
+  {
+    "stt": 8,
+    "name": "Trần Mỹ Duyên",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh08"
+  },
+  {
+    "stt": 9,
+    "name": "Đào Bội Đình",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh09"
+  },
+  {
+    "stt": 10,
+    "name": "Hứa Gia Hải",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh10"
+  },
+  {
+    "stt": 11,
+    "name": "Trương Cẩm Hào",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh11"
+  },
+  {
+    "stt": 12,
+    "name": "Châu Quang Hưng",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh12"
+  },
+  {
+    "stt": 13,
+    "name": "Khương Tấn Hưng",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh13"
+  },
+  {
+    "stt": 14,
+    "name": "Lương Ngọc Hưng",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh14"
+  },
+  {
+    "stt": 15,
+    "name": "Nguyễn Hoàng Duy Hưng",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh15"
+  },
+  {
+    "stt": 16,
+    "name": "Nguyễn Nhựt Huy",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh16"
+  },
+  {
+    "stt": 17,
+    "name": "Nguyễn Minh Khang",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh17"
+  },
+  {
+    "stt": 18,
+    "name": "Nguyễn Thị Ngọc Khang",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh18"
+  },
+  {
+    "stt": 19,
+    "name": "Diệp Khang Kỳ",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh19"
+  },
+  {
+    "stt": 20,
+    "name": "Nguyễn Hoàng Lãm",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh20"
+  },
+  {
+    "stt": 21,
+    "name": "Châu Quang Lâm",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh21"
+  },
+  {
+    "stt": 22,
+    "name": "Châu Trường Lâm",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh22"
+  },
+  {
+    "stt": 23,
+    "name": "Bùi Hải Lâm",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh23"
+  },
+  {
+    "stt": 24,
+    "name": "Chiêm Phối Linh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh36"
+  },
+  {
+    "stt": 25,
+    "name": "Nguyễn Ngọc Gia Linh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh25"
+  },
+  {
+    "stt": 26,
+    "name": "Nguyễn Sĩ Luân",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.75,
+    "link": "Hocsinh26"
+  },
+  {
+    "stt": 27,
+    "name": "Sơn Thị Xuân Mai",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh27"
+  },
+  {
+    "stt": 28,
+    "name": "Lê Công Minh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh28"
+  },
+  {
+    "stt": 29,
+    "name": "Trương Cảnh Minh",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh29"
+  },
+  {
+    "stt": 30,
+    "name": "Huỳnh Mỹ Nhi",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh30"
+  },
+  {
+    "stt": 31,
+    "name": "Lê Trần Đan Như",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh31"
+  },
+  {
+    "stt": 32,
+    "name": "Hồ Đại Phát",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh32"
+  },
+  {
+    "stt": 33,
+    "name": "La Trọng Phát",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh33"
+  },
+  {
+    "stt": 34,
+    "name": "Quách Tấn Phát",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh34"
+  },
+  {
+    "stt": 35,
+    "name": "Lưu Trí Quang",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh35"
+  },
+  {
+    "stt": 36,
+    "name": "Diệp Khải Quân",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh47"
+  },
+  {
+    "stt": 37,
+    "name": "Giảng Tuấn Tài",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh37"
+  },
+  {
+    "stt": 38,
+    "name": "Nguyễn Minh Thuận",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh38"
+  },
+  {
+    "stt": 39,
+    "name": "Phan Minh Trí",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh39"
+  },
+  {
+    "stt": 40,
+    "name": "Phan Hạnh Uyên",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.0,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 9.5,
+    "link": "Hocsinh40"
+  },
+  {
+    "stt": 41,
+    "name": "Châu Tấn Vỹ",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh41"
+  },
+  {
+    "stt": 42,
+    "name": "Lương Tú Vỹ",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh42"
+  },
+  {
+    "stt": 43,
+    "name": "Phan Cát Vỹ",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh43"
+  },
+  {
+    "stt": 44,
+    "name": "Trần Thanh Vy",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh44"
+  },
+  {
+    "stt": 45,
+    "name": "Âu Ngọc Yến",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh24"
+  },
+  {
+    "stt": 46,
+    "name": "Tạ Nguyễn Yến",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh46"
+  },
+  {
+    "stt": 47,
+    "name": "Đặng Bảo Ngọc",
+    "class": "11A09",
+    "diem": {
+      "1.1 Layer & Alpha (1.0đ)": 1.0,
+      "1.2 Vùng chọn & Xóa (1.5đ)": 1.5,
+      "1.3 Cấu trúc Layer (1.0đ)": 1.0,
+      "1.4 Màu & Gradient (1.5đ)": 1.5,
+      "2.1 Xóa xuồng ghe (2.0đ)": 2.0,
+      "2.2 Xóa chú chim (2.0đ)": 2.0,
+      "2.3 Lưu file hoàn chỉnh (1.0đ)": 1.0
+    },
+    "total": 10.0,
+    "link": "Hocsinh48"
+  }
+];
+
+// ===== FUNCTION =====
+function search() {
+  const cls = document.getElementById("class").value.trim().toLowerCase();
+  const stt = document.getElementById("stt").value;
+  const name = document.getElementById("name").value.trim().toLowerCase();
+
+  const student = students.find(s =>
+    s.class.toLowerCase() === cls &&
+    s.stt == stt &&
+    s.name.toLowerCase() === name
+  );
+
+  const resultDiv = document.getElementById("result");
+
+  if (!student) {
+    resultDiv.innerHTML = "<p style='color:red'>Không tìm thấy!</p>";
+    return;
+  }
+
+  let total = 0;
+  let html = `
+    <h2>${student.name}</h2>
+    <p>Lớp: ${student.class} | STT: ${student.stt}</p>
+    <table>
+      <tr><th>Mục</th><th>Điểm</th></tr>
+  `;
+
+  for (let key in student.diem) {
+    let score = student.diem[key] || 0;
+    total += score;
+    html += `<tr><td>${key}</td><td>${score}</td></tr>`;
+  }
+
+  html += `
+      <tr><td><b>Tổng</b></td><td><b>${total}</b></td></tr>
+    </table>
+  `;
+
+  resultDiv.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
